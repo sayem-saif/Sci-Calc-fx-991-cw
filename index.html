@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Premium scientific calculator web app inspired by Casio FX-991 CW with advanced math, statistics, matrices, complex numbers, and more.">
+    <title>SciCalc Pro — Scientific Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="calculator" id="calculator">
+        <!-- Top brand bar -->
+        <div class="brand-bar">
+            <span class="brand-name">SciCalc <span class="brand-accent">PRO</span></span>
+            <span class="brand-model">FX-991 CW</span>
+        </div>
+
+        <!-- Display -->
+        <div class="display-container" id="display-container">
+            <div class="display-status-bar">
+                <span class="status-item mode-indicator" id="mode-indicator">CALC</span>
+                <span class="status-item angle-indicator" id="angle-indicator" title="Click to toggle angle mode">DEG</span>
+                <span class="status-item" id="shift-indicator"></span>
+                <span class="status-item" id="alpha-indicator"></span>
+                <span class="status-item memory-indicator" id="memory-indicator"></span>
+            </div>
+            <div class="display-expression" id="display-expression"></div>
+            <div class="display-result" id="display-result">0</div>
+        </div>
+
+        <!-- Mode Menu Overlay -->
+        <div class="mode-overlay" id="mode-overlay">
+            <div class="mode-menu">
+                <div class="mode-menu-title">MODE</div>
+                <div class="mode-grid">
+                    <button class="mode-btn active" data-mode="CALC" id="mode-calc">
+                        <span class="mode-icon">🔢</span>
+                        <span class="mode-label">Calculate</span>
+                    </button>
+                    <button class="mode-btn" data-mode="STAT" id="mode-stat">
+                        <span class="mode-icon">📊</span>
+                        <span class="mode-label">Statistics</span>
+                    </button>
+                    <button class="mode-btn" data-mode="EQN" id="mode-eqn">
+                        <span class="mode-icon">🔣</span>
+                        <span class="mode-label">Equation</span>
+                    </button>
+                    <button class="mode-btn" data-mode="MATRIX" id="mode-matrix">
+                        <span class="mode-icon">⊞</span>
+                        <span class="mode-label">Matrix</span>
+                    </button>
+                    <button class="mode-btn" data-mode="CMPLX" id="mode-cmplx">
+                        <span class="mode-icon">ℂ</span>
+                        <span class="mode-label">Complex</span>
+                    </button>
+                    <button class="mode-btn" data-mode="BASE" id="mode-base">
+                        <span class="mode-icon">⟨⟩</span>
+                        <span class="mode-label">Base-N</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- OPTN Menu Overlay -->
+        <div class="optn-overlay" id="optn-overlay">
+            <div class="optn-menu">
+                <div class="optn-menu-title">OPTN — Functions</div>
+                <div class="optn-grid">
+                    <button class="optn-btn" data-insert="GCD(">GCD(</button>
+                    <button class="optn-btn" data-insert="LCM(">LCM(</button>
+                    <button class="optn-btn" data-insert="Pol(">Pol(</button>
+                    <button class="optn-btn" data-insert="Rec(">Rec(</button>
+                    <button class="optn-btn" data-insert="Mod(">Mod(</button>
+                    <button class="optn-btn" data-insert="IntDiv(">÷R(</button>
+                    <button class="optn-btn" data-insert="RanInt(">RanInt(</button>
+                    <button class="optn-btn" data-insert="Int(">Int(</button>
+                    <button class="optn-btn" data-insert="Frac(">Frac(</button>
+                    <button class="optn-btn optn-close" id="optn-close">✕ Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Equation Solver Panel -->
+        <div class="solver-panel" id="solver-panel" style="display:none;">
+            <div class="solver-title" id="solver-title">Quadratic: ax²+bx+c=0</div>
+            <div class="solver-tabs">
+                <button class="solver-tab active" data-eqn="quad" id="tab-quad">ax²+bx+c</button>
+                <button class="solver-tab" data-eqn="cubic" id="tab-cubic">ax³+bx²+cx+d</button>
+            </div>
+            <div class="solver-inputs" id="solver-inputs">
+                <div class="solver-field"><label>a =</label><input type="number" id="eqn-a" value="1"></div>
+                <div class="solver-field"><label>b =</label><input type="number" id="eqn-b" value="0"></div>
+                <div class="solver-field"><label>c =</label><input type="number" id="eqn-c" value="0"></div>
+                <div class="solver-field" id="eqn-d-field" style="display:none;"><label>d =</label><input type="number" id="eqn-d" value="0"></div>
+            </div>
+            <button class="solver-solve-btn" id="solver-solve">Solve</button>
+            <div class="solver-results" id="solver-results"></div>
+        </div>
+
+        <!-- Statistics Panel -->
+        <div class="stat-panel" id="stat-panel" style="display:none;">
+            <div class="stat-title">1-Variable Statistics</div>
+            <div class="stat-input-row">
+                <input type="number" id="stat-input" placeholder="Enter value...">
+                <button class="stat-add-btn" id="stat-add">Add</button>
+            </div>
+            <div class="stat-data-list" id="stat-data-list"></div>
+            <button class="stat-calc-btn" id="stat-calc">Calculate Stats</button>
+            <div class="stat-results" id="stat-results"></div>
+        </div>
+
+        <!-- Matrix Panel -->
+        <div class="matrix-panel" id="matrix-panel" style="display:none;">
+            <div class="matrix-title">Matrix Calculator</div>
+            <div class="matrix-size-selector">
+                <label>Size:</label>
+                <select id="matrix-rows">
+                    <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select>
+                ×
+                <select id="matrix-cols">
+                    <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select>
+            </div>
+            <div class="matrix-tabs">
+                <button class="matrix-tab active" data-mat="A" id="mat-tab-a">Matrix A</button>
+                <button class="matrix-tab" data-mat="B" id="mat-tab-b">Matrix B</button>
+            </div>
+            <div class="matrix-grid" id="matrix-grid-a"></div>
+            <div class="matrix-grid" id="matrix-grid-b" style="display:none;"></div>
+            <div class="matrix-ops">
+                <button class="mat-op-btn" data-op="add" id="mat-add">A + B</button>
+                <button class="mat-op-btn" data-op="sub" id="mat-sub">A − B</button>
+                <button class="mat-op-btn" data-op="mul" id="mat-mul">A × B</button>
+                <button class="mat-op-btn" data-op="det" id="mat-det">det(A)</button>
+                <button class="mat-op-btn" data-op="trans" id="mat-trans">Aᵀ</button>
+            </div>
+            <div class="matrix-result" id="matrix-result"></div>
+        </div>
+
+        <!-- Base-N Panel -->
+        <div class="base-panel" id="base-panel" style="display:none;">
+            <div class="base-title">Base-N Converter</div>
+            <div class="base-input-row">
+                <input type="text" id="base-input" placeholder="Enter number...">
+                <select id="base-from">
+                    <option value="10">DEC</option>
+                    <option value="16">HEX</option>
+                    <option value="2">BIN</option>
+                    <option value="8">OCT</option>
+                </select>
+            </div>
+            <button class="base-convert-btn" id="base-convert">Convert</button>
+            <div class="base-results" id="base-results"></div>
+        </div>
+
+        <!-- Button panels -->
+        <div class="buttons-container" id="buttons-container">
+            <!-- Row 1: Shift/Alpha/Mode/History/Cursor -->
+            <div class="btn-row btn-row-top">
+                <button class="btn btn-shift" id="btn-shift" data-action="shift">SHIFT</button>
+                <button class="btn btn-alpha" id="btn-alpha" data-action="alpha">ALPHA</button>
+                <button class="btn btn-mode" id="btn-menu" data-action="menu">
+                    <span class="btn-main">MODE</span><span class="btn-shift-label">OPTN</span>
+                </button>
+                <button class="btn btn-cursor" id="btn-hist-back" data-action="hist-back" title="Previous calculation">▲</button>
+                <button class="btn btn-cursor" id="btn-left" data-action="left">◀</button>
+                <button class="btn btn-cursor" id="btn-right" data-action="right">▶</button>
+                <button class="btn btn-cursor" id="btn-hist-fwd" data-action="hist-fwd" title="Next calculation">▼</button>
+            </div>
+
+            <!-- Row 2: Fraction, sqrt, x^2, x^n, log, ln -->
+            <div class="btn-row">
+                <button class="btn btn-func" id="btn-frac" data-action="frac" data-shift="mixed">
+                    <span class="btn-main">𝑎/𝑏</span><span class="btn-shift-label">𝑎 𝑏/𝑐</span>
+                </button>
+                <button class="btn btn-func" id="btn-sqrt" data-action="sqrt" data-shift="cbrt">
+                    <span class="btn-main">√</span><span class="btn-shift-label">³√</span>
+                </button>
+                <button class="btn btn-func" id="btn-sq" data-action="square" data-shift="cube">
+                    <span class="btn-main">x²</span><span class="btn-shift-label">x³</span>
+                </button>
+                <button class="btn btn-func" id="btn-pow" data-action="power" data-shift="nroot">
+                    <span class="btn-main">xⁿ</span><span class="btn-shift-label">ⁿ√x</span>
+                </button>
+                <button class="btn btn-func" id="btn-log" data-action="log" data-shift="10pow">
+                    <span class="btn-main">log<sub style="font-size:.65em;vertical-align:sub">a</sub>b</span><span class="btn-shift-label">10ˣ</span>
+                </button>
+                <button class="btn btn-func" id="btn-ln" data-action="ln" data-shift="epow">
+                    <span class="btn-main">ln</span><span class="btn-shift-label">eˣ</span>
+                </button>
+            </div>
+
+            <!-- Row 3: Trig -->
+            <div class="btn-row">
+                <button class="btn btn-func" id="btn-neg" data-action="negate">
+                    <span class="btn-main">(−)</span>
+                </button>
+                <button class="btn btn-func" id="btn-sin" data-action="sin" data-shift="asin">
+                    <span class="btn-main">sin</span><span class="btn-shift-label">sin⁻¹</span>
+                </button>
+                <button class="btn btn-func" id="btn-cos" data-action="cos" data-shift="acos">
+                    <span class="btn-main">cos</span><span class="btn-shift-label">cos⁻¹</span>
+                </button>
+                <button class="btn btn-func" id="btn-tan" data-action="tan" data-shift="atan">
+                    <span class="btn-main">tan</span><span class="btn-shift-label">tan⁻¹</span>
+                </button>
+                <button class="btn btn-func" id="btn-dms" data-action="dms" data-shift="hyp">
+                    <span class="btn-main">°′″</span><span class="btn-shift-label">HYP</span>
+                </button>
+                <button class="btn btn-func" id="btn-fact" data-action="factorial" data-shift="abs">
+                    <span class="btn-main">x!</span><span class="btn-shift-label">|x|</span>
+                </button>
+            </div>
+
+            <!-- Row 4: Special -->
+            <div class="btn-row">
+                <button class="btn btn-func" id="btn-rcl" data-action="recall" data-shift="sto">
+                    <span class="btn-main">RCL</span><span class="btn-shift-label">STO</span>
+                </button>
+                <button class="btn btn-func" id="btn-eng" data-action="eng">
+                    <span class="btn-main">ENG</span>
+                </button>
+                <button class="btn btn-func" id="btn-lpar" data-action="lparen">
+                    <span class="btn-main">(</span>
+                </button>
+                <button class="btn btn-func" id="btn-rpar" data-action="rparen" data-shift="percent">
+                    <span class="btn-main">)</span><span class="btn-shift-label">%</span>
+                </button>
+                <button class="btn btn-std" id="btn-std" data-action="std" data-shift="perm" data-alpha="comb">
+                    <span class="btn-main">S⇔D</span><span class="btn-shift-label">nPr</span><span class="btn-alpha-label">nCr</span>
+                </button>
+                <button class="btn btn-mplus" id="btn-mplus" data-action="mplus" data-shift="mminus">
+                    <span class="btn-main">M+</span><span class="btn-shift-label">M−</span>
+                </button>
+            </div>
+
+            <!-- Row 5-8: Number pad + operators -->
+            <div class="btn-row">
+                <button class="btn btn-num" id="btn-7" data-action="digit" data-value="7" data-alpha="A">
+                    <span class="btn-main">7</span><span class="btn-alpha-label">A</span>
+                </button>
+                <button class="btn btn-num" id="btn-8" data-action="digit" data-value="8" data-alpha="B">
+                    <span class="btn-main">8</span><span class="btn-alpha-label">B</span>
+                </button>
+                <button class="btn btn-num" id="btn-9" data-action="digit" data-value="9" data-alpha="C">
+                    <span class="btn-main">9</span><span class="btn-alpha-label">C</span>
+                </button>
+                <button class="btn btn-op" id="btn-del" data-action="del">DEL</button>
+                <button class="btn btn-ac" id="btn-ac" data-action="ac">AC</button>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-num" id="btn-4" data-action="digit" data-value="4" data-alpha="D">
+                    <span class="btn-main">4</span><span class="btn-alpha-label">D</span>
+                </button>
+                <button class="btn btn-num" id="btn-5" data-action="digit" data-value="5" data-alpha="E">
+                    <span class="btn-main">5</span><span class="btn-alpha-label">E</span>
+                </button>
+                <button class="btn btn-num" id="btn-6" data-action="digit" data-value="6" data-alpha="F">
+                    <span class="btn-main">6</span><span class="btn-alpha-label">F</span>
+                </button>
+                <button class="btn btn-op" id="btn-mul" data-action="operator" data-value="×">×</button>
+                <button class="btn btn-op" id="btn-div" data-action="operator" data-value="÷">÷</button>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-num" id="btn-1" data-action="digit" data-value="1" data-alpha="X">
+                    <span class="btn-main">1</span><span class="btn-alpha-label">X</span>
+                </button>
+                <button class="btn btn-num" id="btn-2" data-action="digit" data-value="2" data-alpha="Y">
+                    <span class="btn-main">2</span><span class="btn-alpha-label">Y</span>
+                </button>
+                <button class="btn btn-num" id="btn-3" data-action="digit" data-value="3" data-alpha="M">
+                    <span class="btn-main">3</span><span class="btn-alpha-label">M</span>
+                </button>
+                <button class="btn btn-op" id="btn-add" data-action="operator" data-value="+">+</button>
+                <button class="btn btn-op" id="btn-sub" data-action="operator" data-value="−">−</button>
+            </div>
+            <div class="btn-row btn-row-bottom">
+                <button class="btn btn-num" id="btn-0" data-action="digit" data-value="0" data-alpha="i">
+                    <span class="btn-main">0</span><span class="btn-alpha-label">𝑖</span>
+                </button>
+                <button class="btn btn-num" id="btn-dot" data-action="dot" data-shift="ran">
+                    <span class="btn-main">.</span><span class="btn-shift-label">Ran#</span>
+                </button>
+                <button class="btn btn-num" id="btn-exp" data-action="exp">×10ˣ</button>
+                <button class="btn btn-const" id="btn-ans" data-action="ans" data-shift="pi" data-alpha="e">
+                    <span class="btn-main">Ans</span><span class="btn-shift-label">π</span><span class="btn-alpha-label">𝑒</span>
+                </button>
+                <button class="btn btn-eq" id="btn-eq" data-action="equals">=</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="calculator.js"></script>
+</body>
+</html>
